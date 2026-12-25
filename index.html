@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8067c7">
+  <title>Mia AI</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f7f4fc;color:#292333}
+    header{position:sticky;top:0;background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 12px #33225512;z-index:2}
+    .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e8defa;font-size:24px}
+    .sub{font-size:12px;color:#777}
+    main{max-width:680px;margin:auto;padding:14px 12px 100px}
+    .profile{background:linear-gradient(135deg,#eee7fb,#fff);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .profile .face{font-size:42px}
+    .profile small{color:#665b78}
+    button{border:0;border-radius:14px;padding:11px 14px;background:#8067c7;color:white;font-weight:600}
+    .secondary{background:#eee8f8;color:#4f3d79}
+    #chat{display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:84%;padding:12px 14px;border-radius:18px;line-height:1.4;overflow-wrap:anywhere}
+    .mia{background:white;align-self:flex-start;border-bottom-left-radius:5px}
+    .user{background:#e5dcf8;align-self:flex-end;border-bottom-right-radius:5px}
+    .composer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;gap:8px;box-shadow:0 -3px 14px #33225512}
+    input{min-width:0;flex:1;border:1px solid #e3ddeb;border-radius:22px;padding:12px 15px;font-size:16px;outline:none}
+    .tools{display:flex;gap:8px;margin-top:12px}
+    .note{font-size:12px;color:#776e81;margin-top:14px;line-height:1.5}
+  </style>
+</head>
+<body>
+<header>
+  <div class="avatar">🌸</div>
+  <div><strong>Mia</strong><div class="sub">AI companion · Kathmandu-style Nepanglish</div></div>
+  <div style="margin-left:auto"><button class="secondary" id="shuffle">New topic</button></div>
+</header>
+<main>
+  <section class="profile">
+    <div class="face">👩🏻</div>
+    <div style="flex:1"><strong>Mia's outfit today</strong><br><small id="outfit">Lavender cardigan + dark jeans</small></div>
+    <button class="secondary" id="wardrobe" aria-label="Choose another outfit">🎲</button>
+  </section>
+  <div id="chat" aria-live="polite">
+    <div class="bubble mia">Hey! K gardai chau? Aaja ko din kasto bhayo?</div>
+  </div>
+  <div class="tools">
+    <button class="secondary" id="voice">🎙 Voice (coming soon)</button>
+    <button class="secondary" id="video">📹 Avatar (coming soon)</button>
+  </div>
+  <p class="note">This is an early phone-friendly prototype. Replies are sample responses, not a connected AI service. Voice, video avatar and long-term memory need secure service integrations.</p>
+</main>
+<form class="composer" id="form">
+  <input id="message" autocomplete="off" placeholder="Message Mia..." aria-label="Message Mia">
+  <button type="submit">Send</button>
+</form>
+<script>
+const starters=[
+ 'Aaja ke interesting kura bhayo?',
+ 'K gardai chau? Aaja naya ke sikyau?',
+ 'Aaja music sunna man lagyo ki movie herna?',
+ 'Timro yo week ko sabai bhanda ramailo moment ke thiyo?',
+ 'La, euta random question: timilai kun thau ghumna man cha?',
+ 'College/work kasto bhairako cha aajkal?'
+];
+const replies=[
+ 'Eh ho? Ali detail ma bhana na.',
+ 'Haha, interesting raicha! Ani tes pachi ke bhayo?',
+ 'Bujhe. Timilai tesma k sabai bhanda ramro lagyo?',
+ 'That sounds interesting! Aba next plan ke cha?',
+ 'La nice! Aru ke kura garne aaja?'
+];
+const outfits=[
+ 'Lavender cardigan + dark jeans','Sky-blue kurta + comfortable trousers',
+ 'Cream sweater + wide-leg trousers','Casual checked shirt + jeans',
+ 'Simple floral dress + light jacket','Smart-casual top + straight trousers'
+];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const chat=document.querySelector('#chat');
+function add(text,who='mia'){const b=document.createElement('div');b.className='bubble '+who;b.textContent=text;chat.appendChild(b);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});}
+document.querySelector('#form').addEventListener('submit',e=>{
+ e.preventDefault();const input=document.querySelector('#message');const value=input.value.trim();if(!value)return;
+ add(value,'user');input.value='';setTimeout(()=>add(pick(replies)),350);
+});
+document.querySelector('#shuffle').onclick=()=>add(pick(starters));
+document.querySelector('#wardrobe').onclick=()=>{document.querySelector('#outfit').textContent=pick(outfits);};
+document.querySelector('#voice').onclick=()=>alert('Nepali voice support will be connected in a later version.');
+document.querySelector('#video').onclick=()=>alert('The animated avatar/video experience will be connected in a later version.');
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
